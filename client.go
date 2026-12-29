@@ -1,5 +1,8 @@
 package req
 
-import "net/http"
+import (
+	"net/http"
+	"time"
+)
 
-var Client = http.DefaultClient
+var Client = &http.Client{Timeout: 30 * time.Second}

@@ -73,7 +73,7 @@ if errors.As(err, &statusErr) {
 
 ## swapping the client
 
-`req.Client` is a plain `*http.Client` var - point it at a test server, a client with a timeout, whatever:
+`req.Client` is a plain `*http.Client` var with a 30-second timeout - point it at a test server, a client with another timeout, whatever:
 
 ```go
 req.Client = &http.Client{Timeout: 5 * time.Second}

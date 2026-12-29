@@ -5,29 +5,25 @@ import (
 	"net/http"
 )
 
-// returns the body, the response, and the stage of any failure.
 func (r *Request) Do() ([]byte, *http.Response, error) {
-	req, err := http.NewRequest(r.method, r.url, r.body)
+	request, err := http.NewRequest(r.method, r.url, r.body)
 	if err != nil {
-		return nil, nil, &RequestError{Stage: StageBuildRequest, Method: r.method, URL: r.url, Err: err}
+		return nil, nil, &RequestError{Stage: StageBuildRequest, Method: r.method, Url: r.url, Err: err}
 	}
-	for k, v := range r.headers {
-		req.Header.Set(k, v)
+	for key, value := range r.headers {
+		request.Header.Set(key, value)
 	}
-
-	resp, err := Client.Do(req)
+	response, err := Client.Do(request)
 	if err != nil {
-		return nil, nil, &RequestError{Stage: StageSendRequest, Method: r.method, URL: r.url, Err: err}
+		return nil, nil, &RequestError{Stage: StageSendRequest, Method: r.method, Url: r.url, Err: err}
 	}
-	defer resp.Body.Close()
-
-	body, err := io.ReadAll(resp.Body)
+	defer response.Body.Close()
+	body, err := io.ReadAll(response.Body)
 	if err != nil {
-		return nil, resp, &RequestError{Stage: StageReadBody, Method: r.method, URL: r.url, Err: err}
+		return nil, response, &RequestError{Stage: StageReadBody, Method: r.method, Url: r.url, Err: err}
 	}
-
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return body, resp, &RequestError{Stage: StageStatus, Method: r.method, URL: r.url, Err: &StatusError{StatusCode: resp.StatusCode, Body: body}}
+	if response.StatusCode < 200 || response.StatusCode >= 300 {
+		return body, response, &RequestError{Stage: StageStatus, Method: r.method, Url: r.url, Err: &StatusError{StatusCode: response.StatusCode, Body: body}}
 	}
-	return body, resp, nil
+	return body, response, nil
 }
